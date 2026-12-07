@@ -93,3 +93,23 @@ def index_explicit():
 
 
 
+@app.route("/data")
+def get_data():
+
+    try:
+        # Check if the data exist and has a length greater than 0
+        if data and len(data) > 0:
+            # Return a JSON response with a message indicating the legnth of the data.
+            return {"messsage": f"Data of {len(data)} found.", "data": data}, 200
+
+        else:
+            # If data is empty return a JSON response with a 500 internal server error status code.
+            return {"message": "Data is empty."}, 500
+
+    except NameError:
+        # Hanldes the case where "data" is not defined.
+        # Returns a JSON response with a 404 Not Found status code.
+        return {"message": "Data not found."}, 404 
+
+
+
