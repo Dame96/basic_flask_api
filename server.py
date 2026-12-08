@@ -1,5 +1,5 @@
 from flask import Flask # importing the Flask app class from the flask framework
-from flask import make_response 
+from flask import make_response, request 
 
 app = Flask(__name__) # instanciating Flask app object, using this file's name.
 
@@ -110,6 +110,57 @@ def get_data():
         # Hanldes the case where "data" is not defined.
         # Returns a JSON response with a 404 Not Found status code.
         return {"message": "Data not found."}, 404 
+
+
+
+
+@app.route("/name_search")
+def name_search():
+
+    # Get the "q" value passed in the query params of the URL.
+    first_name = request.args.get("q")
+
+    # if there is no "q" value present in the query params, return Bad Request status code.
+    if not first_name:
+        return {"message": "Missing 'q' input parameter"}, 400
+
+    # if the "q" value is present but its the incorrect data type or an empyt string, return message with the unproceessable content status code.
+    if first_name.strip() == "" or first_name.isdigit():
+        return {"message": "Invalid input parameter type"}, 422 
+
+    # Loop through the person objects in the array, if a first name matches the value return the person with a OK status code.
+    for person in data:
+        if person["first_name"].lower() == first_name.lower():
+            return {"message": "Successful, Person found!", 
+                    "person": person}, 200
+        
+    
+    return {"message": "Person not found. Please try another name!"}, 404 
+
+
+
+
+@app.route("/count")
+def count_data():
+
+    # Route handler that returns the numbers of items in the data list with OK stats code.
+    return {"message": f"There are {len(data)} items in the data list."}, 200
+
+
+
+@app.route("/person/<uuid:uuid>")
+def find_by_uuid(uuid):
+
+    # Loop through data list and return person with uuid that matches what was passed in and OK status code.
+    for person in data:
+        if person["id"] == str(uuid):
+            return {"message": "Person Found!", "person": person}, 200
+
+    # After looping through, if no person was found return a message with the Not Found status code.
+    return {"message": "Person not found. Please try again"}, 404 
+
+
+
 
 
 
