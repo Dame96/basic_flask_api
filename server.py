@@ -71,10 +71,10 @@ data = [
 def index():
     # basic function that handles request to the root URL.
     
-    return "Hello, world! Welcome to my basic API!", 200 
+    return "Hello, world! Welcome to my Flask API!", 200 
 
 
-
+# Route that returns no content due to the error code.
 @app.route("/no_content")
 def no_content():
 
@@ -82,7 +82,7 @@ def no_content():
 
 
 
-
+# Route for explicit response 
 @app.route("/exp")
 def index_explicit():
 
@@ -159,6 +159,65 @@ def find_by_uuid(uuid):
     # After looping through, if no person was found return a message with the Not Found status code.
     return {"message": "Person not found. Please try again"}, 404 
 
+
+
+@app.route("/person/<uuid:uuid>", methods=['GET', 'DELETE'])
+def delete_by_uuid(uuid):
+
+    # Loop through the data list of objects and delete the person who's id matches the uuid that was passed in.
+    for person in data:
+        if person["id"] == str(uuid):
+            data.remove(person)
+
+            return {"message": f"Person {uuid} deleted from the list.", "data": data}, 200
+
+    # if the person is not found return a message stating that with the Not Found error code.
+    return {"message": "Person not found."}, 404 
+
+
+
+
+@app.route("/person", methods=['GET', 'POST'])
+def create_person():
+
+    # parse the JSON data an store the in the new_person dictionary
+    new_person = request.get_json()
+
+    # if no data was sent in the request, return a message with the unprocessable content status code.
+    if not new_person:
+        return {"message": "Invalid input, no data provided."}, 422
+
+    # Add the new person to data list of people.
+    try:
+        data.append(new_person)
+    except NameError:
+        return {"messsage": "data not defined"}, 500
+
+    # Return a message indicating success with a Resource Created status code.
+    return {"message": f" New person: {new_person['id']} added to the data list."}, 201
+
+
+
+# Application Level Error Handlers.
+
+# Global Not Found Error Handler
+@app.errorhandler(404)
+def api_not_found(ero):
+
+    return {"message": "API not found."}, 404 
+
+# Global hanlder for any unhandled Exception raised anywhere the app. Returning a 500 Internal Server Error response with the error message.
+@app.errorhandler(500)
+def server_error(error):
+
+    return {"message": "An unexpected error occurred."}, 500
+
+
+
+
+
+
+    
 
 
 
